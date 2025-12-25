@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Suvarma Sistemi - Ağıllı Kənd Təsərrüfatı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f7fa;
+        }
+
+        /* --- Offline Bildiriş Stili --- */
+        .offline-notice {
+            background: #f39c12;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            font-weight: bold;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: fadeInDown 1s;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .ai-recommendation {
+            background: #e8f4fd;
+            border-left: 5px solid #3498db;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            color: #2ecc71;
+            margin-bottom: 1rem;
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin: 3rem 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .zones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .zone-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sensor-item {
+            padding: 1.5rem;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            cursor: pointer; /* Kliklənə bilən olduğunu göstərir */
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .sensor-item:hover {
+            transform: scale(1.05);
+        }
+
+        .sensor-item::after {
+            content: "ℹ️ Kliklə";
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .sensor-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            bottom: -40px;
+            width: 2px;
+            background: #2ecc71;
+        }
+
+        .timeline-marker {
+            min-width: 40px;
+            height: 40px;
+            background: #2ecc71;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            flex: 1;
+        }
+
+        .benefits {
+            background: #2c3e50;
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer {
+            background: #1a252f;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #2ecc71;
+        }
+
+        .toggle-switch:before {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active:before {
+            left: 32px;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="offlinePanel" class="offline-notice">
+        ⚠️ İnternet bağlantısı yoxdur. Sistem Hybrid (GSM/LoRa) rejiminə keçdi.
+    </div>
+
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <span>🌱</span> Smart Suvarma
+            </div>
+            <ul class="nav-links">
+                <li><a href="#features">Xüsusiyyətlər</a></li>
+                <li><a href="#control">Nəzarət Paneli</a></li>
+                <li><a href="#how">Necə İşləyir</a></li>
+                <li><a href="#benefits">Faydaları</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Smart Suvarma Sistemi</h1>
+            <p>Ağıllı kənd təsərrüfatı üçün uzaqdan nəzarət və avtomatik suvarma</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="scrollToSection('control')">Nəzarət Paneli</button>
+                <button class="btn btn-secondary" onclick="scrollToSection('features')">Daha Ətraflı</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="container">
+            <h2 class="section-title">Smart Suvarma Nədir?</h2>
+            <p class="section-subtitle">Torpaq nəmliyi, hava, su təzyiqi və digər parametrləri real vaxtda izləyən sistem</p>
+            
+            <div class="features-grid">
+                <div class="feature-card"><div class="feature-icon">📱</div><h3>Uzaqdan Nəzarət</h3><p>İstənilən yerdən idarəetmə</p></div>
+                <div class="feature-card"><div class="feature-icon">⏰</div><h3>Vaxt Planlaşdırması</h3><p>Dəqiq suvarma cədvəli</p></div>
+                <div class="feature-card"><div class="feature-icon">🎯</div><h3>Avtomatik Nəzarət</h3><p>Sensorlara əsaslanan qərarlar</p></div>
+                <div class="feature-card"><div class="feature-icon">🌡️</div><h3>Sensor İzləmə</h3><p>Real vaxt məlumatları</p></div>
+                <div class="feature-card"><div class="feature-icon">💧</div><h3>Su Qənaəti</h3><p>Optimal resurs istifadəsi</p></div>
+                <div class="feature-card"><div class="feature-icon">🔒</div><h3>Təhlükəsiz Ərazilər</h3><p>Minalardan təmizlənmiş yerlər üçün</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="control" style="background: #f8f9fa;">
+        <div class="container">
+            <h2 class="section-title">Nəzarət Paneli</h2>
+            <p class="section-subtitle">Real vaxt monitorinqi və idarəetmə (Hər bir göstəriciyə klikləyərək məsləhət ala bilərsiniz)</p>
+
+            <div class="ai-recommendation" id="aiCard">
+                <div style="font-size: 2rem;">🤖</div>
+                <div>
+                    <strong style="color: #2980b9;">AI Analizi:</strong>
+                    <p id="aiText">Sensor məlumatları təhlil olunur...</p>
+                    <button class="btn-small btn-start" style="margin-top: 10px; padding: 5px 15px;" onclick="applyAI()">Tövsiyəni tətbiq et</button>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="panel-header">
+                    <h3>Sistemin Statusu</h3>
+                    <span class="status-badge status-active" id="systemStatus">Sistem Aktiv</span>
+                </div>
+
+                <div class="sensor-data">
+                    <div class="sensor-item" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" onclick="getAdvice('moisture')">
+                        <div class="sensor-label">Torpaq Nəmliyi</div>
+                        <div class="sensor-value" id="soilMoisture">65%</div>
+                    </div>
+                    
+                    <div class="sensor-item" style="background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);" onclick="getAdvice('energy')">
+                        <div class="sensor-label">Günəş Paneli / Enerji</div>
+                        <div class="sensor-value" id="energyLevel">98%</div>
+                        <div class="sensor-label" style="font-size: 0.8rem;">Tam müstəqil</div>
+                    </div>
+
+                    <div class="sensor-item" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);" onclick="getAdvice('temp')">
+                        <div class="sensor-label">Temperatur</div>
+                        <div class="sensor-value" id="temperature">24°C</div>
+                    </div>
+
+                    <div class="sensor-item" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);" onclick="getAdvice('humidity')">
+                        <div class="sensor-label">Hava Rütubəti</div>
+                        <div class="sensor-value" id="airHumidity">45%</div>
+                    </div>
+
+                    <div class="sensor-item" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);" onclick="getAdvice('pressure')">
+                        <div class="sensor-label">Su Təzyiqi</div>
+                        <div class="sensor-value" id="waterPressure">2.5 bar</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 2rem 0 1rem 0; color: #2c3e50;">Suvarma Zonaları</h3>
+                <div class="zones-grid">
+                    <div class="zone-card">
+                        <div class="zone-header">
+                            <span class="zone-title">🌾 Zona 1 - Buğda</span>
+                            <div class="toggle-switch active" onclick="toggleZone(this, 1)"></div>
+                        </div>
+                        <div class="zone-controls" style="margin-top: 10px;">
+                            <button class="btn-small btn-start" onclick="startZone(1)">Başlat</button>
+                            <button class="btn-small btn-stop" style="background: #e74c3c; color: white;" onclick="stopZone(1)">Dayandır</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <p style="text-align: right; margin-top: 1rem;">
+                    <a href="#" style="color: #34495e; font-size: 0.9rem;" onclick="startTutorial()">❓ Bu paneli necə istifadə etməli?</a>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="how">
+        <div class="container">
+            <h2 class="section-title">Sistem Necə İşləyir?</h2>
+            <div class="timeline">
+                <div class="timeline-item"><div class="timeline-marker">1</div><div class="timeline-content"><h3>📡 Məlumat Toplama</h3><p>Sensorlar məlumatları mərkəzi kontrollerə göndərir.</p></div></div>
+                <div class="timeline-item"><div class="timeline-marker">2</div><div class="timeline-content"><h3>🧠 Ağıllı Təhlil</h3><p>AI alqoritmləri optimal suvarma qərarı verir.</p></div></div>
+                <div class="timeline-item"><div class="timeline-marker">3</div><div class="timeline-content"><h3>⚙️ Avtomatik İdarəetmə</h3><p>Klapanlar avtomatik idarə olunur.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="benefits" id="benefits">
+        <div class="container">
+            <h2 class="section-title" style="color: white;">Sistemin Faydaları</h2>
+            <div class="benefits-grid">
+                <div class="benefit-item"><h3>💰 Su Qənaəti</h3><p>40-60% qənaət.</p></div>
+                <div class="benefit-item"><h3>📈 Məhsuldarlıq</h3><p>Sağlam inkişaf.</p></div>
+                <div class="benefit-item"><h3>⚡ Enerji Səmərəliliyi</h3><p>Minimum itki.</p></div>
+                <div class="benefit-item"><h3>🛡️ Təhlükəsizlik</h3><p>İnsan riski minimumdur.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2025 Smart Suvarma Sistemi. Bütün hüquqlar qorunur.</p>
+    </footer>
+
+    <script>
+        // OFFLINE MOD
+        window.addEventListener('offline', () => { document.getElementById('offlinePanel').style.display = 'block'; });
+        window.addEventListener('online', () => { document.getElementById('offlinePanel').style.display = 'none'; });
+
+        // SENSOR MƏLUMATLARINI YAXALAMAQ (Simulyasiya)
+        let currentValues = {
+            moisture: 65,
+            temp: 24,
+            energy: 98,
+            humidity: 45,
+            pressure: 2.5
+        };
+
+        function updateSensorData() {
+            currentValues.moisture = Math.floor(Math.random() * 30) + 50;
+            currentValues.temp = Math.floor(Math.random() * 10) + 20;
+            currentValues.energy = Math.floor(Math.random() * 5) + 94;
+            currentValues.humidity = Math.floor(Math.random() * 20) + 40;
+
+            document.getElementById('soilMoisture').textContent = currentValues.moisture + '%';
+            document.getElementById('temperature').textContent = currentValues.temp + '°C';
+            document.getElementById('energyLevel').textContent = currentValues.energy + '%';
+            document.getElementById('airHumidity').textContent = currentValues.humidity + '%';
+
+            const aiText = document.getElementById('aiText');
+            if (currentValues.temp > 28) {
+                aiText.innerHTML = "Hava istidir. Su itkisini azaltmaq üçün suvarma <b>axşam saat 20:00-a</b> keçirildi.";
+            } else if (currentValues.moisture > 70) {
+                aiText.innerHTML = "Torpaq nəmliyi yüksəkdir. Resurslara qənaət üçün suvarma <b>dayandırıldı</b>.";
+            } else if (currentValues.humidity > 80) {
+                aiText.innerHTML = "Hava çox rütubətlidir. Göbələk xəstəliyi riski ola bilər, suvarmanı azaldın.";
+            } else {
+                aiText.innerHTML = "Hər şey qaydasındadır. Sistem avtomatik rejimdə işləyir.";
+            }
+        }
+
+        setInterval(updateSensorData, 5000);
+
+        // YENİ: FERMERƏ MƏSLƏHƏT FUNKSİYASI
+        function getAdvice(type) {
+            let title = "";
+            let advice = "";
+
+            switch(type) {
+                case 'moisture':
+                    title = "Torpaq Nəmliyi";
+                    if(currentValues.moisture < 40) advice = "Torpaq quruyur! Suvarmanı başlatmağınız tövsiyə olunur.";
+                    else if(currentValues.moisture > 75) advice = "Torpaq çox nəmlidir. Suvarmanı dayandırmaq lazımdır.";
+                    else advice = "Nəmlik səviyyəsi idealdır. Müdaxiləyə ehtiyac yoxdur.";
+                    break;
+                case 'energy':
+                    title = "Enerji Statusu";
+                    if(currentValues.energy < 20) advice = "Batareya səviyyəsi aşağıdır. Günəş panelinin təmizliyini yoxlayın.";
+                    else advice = "Enerji kifayətdir. Sistem günəşdən tam qidalanır.";
+                    break;
+                case 'temp':
+                    title = "Temperatur";
+                    if(currentValues.temp > 30) advice = "Hava çox istidir! Buxarlanma sürətlidir, torpağı tez-tez yoxlayın.";
+                    else advice = "Temperatur bitkilər üçün əlverişlidir.";
+                    break;
+                case 'humidity':
+                    title = "Hava Rütubəti";
+                    if(currentValues.humidity > 75) advice = "Yüksək rütubət! Göbələk xəstəliyi yarana bilər. Havalandırmaya diqqət edin.";
+                    else if(currentValues.humidity < 30) advice = "Hava çox qurudur. Yarpaqların qurumaması üçün çiləmə suvarma istifadə edilə bilər.";
+                    else advice = "Hava rütubəti normaldır.";
+                    break;
+                case 'pressure':
+                    title = "Su Təzyiqi";
+                    advice = "Su təzyiqi stabil 2.5 bar səviyyəsindədir. Borularda sızma aşkar edilmədi.";
+                    break;
+            }
+
+            alert(`👨‍🌾 Fermer Məsləhəti: ${title}\n\nHazırkı vəziyyət: ${currentValues[type]}${type==='temp'?'°C':(type==='pressure'?' bar':'%')}\n\nNə etməli: ${advice}`);
+        }
+
+        function startZone(n) { alert(`Zona ${n} başladıldı! 💧`); }
+        function stopZone(n) { alert(`Zona ${n} dayandırıldı! 🛑`); }
+        function applyAI() { alert("AI tövsiyəsi qəbul edildi. Suvarma cədvəli optimallaşdırıldı."); }
+        function startTutorial() { alert("👨‍🌾 Panel Təlimatı:\n\n1. Rəngli kartlara klikləyərək məsləhətlər alın.\n2. AI blokundakı təklifləri izləyin.\n3. Suvarma zonalarını aşağıdakı açarlarla idarə edin."); }
+        function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+        
+        function toggleZone(element, zoneNumber) {
+            element.classList.toggle('active');
+            if (element.classList.contains('active')) startZone(zoneNumber);
+            else stopZone(zoneNumber);
+        }
+    </script>
+</body>
+</html>
